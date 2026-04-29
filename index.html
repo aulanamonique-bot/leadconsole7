@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kind Pest Lead Console</title>
+<style>
+  :root{
+    --g:#1f8f55;
+    --gDark:#0d5a2b;
+    --gSoft:#eafff1;
+    --bg:#f4f8f5;
+    --panel:#ffffff;
+    --ink:#102217;
+    --muted:#5c7468;
+    --line:#c7d9cf;
+    --line2:#dbe8df;
+    --soft:#f6faf7;
+    --shadow:0 10px 24px rgba(16,34,23,.07);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+  .hide{display:none!important}
+  .loginOverlay,.overlay{position:fixed;inset:0;background:rgba(15,29,21,.42);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+  .loginOverlay.show,.overlay.show{display:flex}
+  .modal{width:min(980px,96vw);max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.18)}
+  .modalHead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fbfdfb;position:sticky;top:0;z-index:2}
+  .modalTitle{font-size:20px;font-weight:950}
+  .modalBody{padding:18px;display:grid;gap:14px}
+  .modalFoot{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;background:#fff;position:sticky;bottom:0}
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    padding:14px 20px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+    min-height:86px;
+  }.sub{font-size:12px;color:var(--muted);font-weight:800;line-height:1.4}
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:18px;
+    padding:14px 20px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+    min-height:86px;
+  }
+  .topbarIdentity{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    min-width:280px;
+  }
+  .brandWrap{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .brandLogo{
+    height:58px;
+    width:auto;
+    max-width:122px;
+    display:block;
+    object-fit:contain;
+  }
+  .brandStack{
+    display:grid;
+    gap:6px;
+    align-content:center;
+  }
+  .brand{
+    font-size:26px;
+    font-weight:950;
+    line-height:1;
+    letter-spacing:-.04em;
+    color:#071d12;
+  }
+  #activeLeadLabel{
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    max-width:320px;
+    min-height:26px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#eef8f2;
+    border:1px solid #cfe8da;
+    color:#21533a;
+    font-size:12px;
+    font-weight:950;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  .btn{min-height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#163527;padding:8px 13px;font-weight:900;cursor:pointer}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(16,34,23,.07)}
+  .btnPrimary{background:var(--g);border-color:var(--g);color:#fff}.btnSoft{background:var(--gSoft)}.btnDanger{background:#fff1f1;color:#8a1d1d;border-color:#f1c7c7}
+  .wrap{max-width:1420px;margin:0 auto;padding:16px;display:grid;gap:14px}
+  .grid{display:grid;grid-template-columns:360px minmax(420px,1fr) 430px;gap:14px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .cardHead{padding:11px 14px;background:var(--g);color:#fff;font-weight:950;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .cardBody{padding:14px;display:grid;gap:12px}
+  .field{display:grid;gap:5px;min-width:0}.field label{font-size:11px;font-weight:900;color:#29463a;text-transform:uppercase}
+  input,select,textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-weight:750;font-size:13px;outline:none;background:#fff}
+  textarea{min-height:72px;resize:vertical} input:focus,select:focus,textarea:focus{border-color:#6bd39a;box-shadow:0 0 0 3px rgba(34,197,94,.14)}
+  .readonly{background:#f8fcf9;font-weight:950}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:950;cursor:pointer}.pill.on{background:var(--g);color:#fff;border-color:var(--g)}
+  .toggles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.toggle{min-height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#143022;font-weight:950;cursor:pointer}.toggle.on{background:var(--g);border-color:var(--g);color:#fff}
+  .quoteGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fff,#fbfdfb);padding:10px}
+  .metric .k{font-size:10.5px;font-weight:850;color:#2a4a3b;text-transform:uppercase}.metric .v{font-size:20px;font-weight:950;margin:6px 0 2px;line-height:1.05}.metric .sub{font-size:10.5px;color:#2a4a3b;font-weight:750}
+  .totalsPanel{background:var(--soft);border:1px solid var(--line2);border-radius:14px;padding:10px}.totalsList{display:grid;gap:8px}.totalsRow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:900}.totalsRow .lab{font-size:11px;color:#2a4a3b}.totalsRow .amt{font-size:13px}
+  .adjustBox{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;display:grid;gap:10px}.suggestBadge{display:inline-block;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.26);color:#0f5130;font-weight:1000;padding:3px 8px;border-radius:999px;line-height:1;font-size:11px;vertical-align:middle;white-space:nowrap}
+  .pricingSummary{display:grid;gap:10px}.serviceLine{border:1px solid var(--line);border-radius:15px;padding:12px;background:#fbfdfb;display:grid;gap:8px}.serviceTop{display:flex;justify-content:space-between;gap:10px;align-items:start}.serviceName{font-weight:950;font-size:15px}.price{font-size:18px;font-weight:950}.mini{font-size:12px;color:var(--muted);font-weight:750;line-height:1.4}
+  .grandBox{border:1px solid #bfe0ca;background:#f5fff8;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:950}.grandBox .amount{font-size:24px}
+  .chipGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chip{border:1px solid var(--line);border-radius:999px;background:#fff;min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:12px;cursor:pointer;user-select:none;color:#163527;padding:0 8px;text-align:center}.chip input{margin:0;width:16px;height:16px;accent-color:var(--g)}.chip.on{background:var(--gSoft);border-color:#7ddfa8}
+  /* green service overlay */
+  .serviceModal{
+    background:#f6faf7;
+    border:1px solid var(--line);
+    color:var(--ink);
+  }
+  .serviceModal .modalHead{
+    background:linear-gradient(90deg,#1f8f55,#167a49);
+    border-bottom:none;
+    color:#fff;
+  }
+  .serviceModal .modalFoot{
+    background:#fff;
+    border-top:1px solid var(--line);
+  }
+  .serviceModal .sub{color:#eafff1}
+  .servicesOverlayGrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:14px;align-items:start}
+  .serviceList{
+    border:1px solid #cfe8da;
+    border-radius:18px;
+    background:#e8f5ee;
+    overflow:hidden;
+  }
+  .serviceSearch{padding:10px;border-bottom:1px solid #cfe8da;background:#edf8f1}
+  .serviceSearch input{border-color:#bddfcb;background:#fff}
+  .serviceItems{display:grid;max-height:610px;overflow:auto}
+  .serviceChoice{
+    border:0;
+    border-bottom:1px solid #d5eadc;
+    background:transparent;
+    color:#163527;
+    padding:14px 12px;
+    text-align:left;
+    cursor:pointer;
+    display:grid;
+    gap:4px;
+  }
+  .serviceChoice .mini{color:#5c7468}
+  .serviceChoice:hover{background:#dff3e8}
+  .serviceChoice.on{
+    background:#fff;
+    color:#102217;
+    border-left:4px solid var(--g);
+    box-shadow:inset 0 0 0 1px #d6efe3;
+  }
+  .serviceChoice.on .mini{color:#5c7468}
+  .serviceChoice strong{font-size:14px}
+  .setupPanel{
+    border:1px solid #d7e7de;
+    border-radius:18px;
+    background:#fff;
+    color:#102217;
+    overflow:hidden;
+    box-shadow:0 12px 30px rgba(16,34,23,.08);
+  }
+  .setupHead{padding:14px;background:#fff;border-bottom:1px solid var(--line2);display:grid;gap:12px}
+  .tabRow{display:flex;gap:8px;flex-wrap:wrap}
+  .tabBtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-weight:950;cursor:pointer}.tabBtn.on{background:var(--g);border-color:var(--g);color:#fff}
+  .setupBody{padding:14px;display:grid;gap:14px}.badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:950;border:1px solid var(--line);background:#fff;color:#244033}.suggestBadge2{background:#dcffe8;border-color:#a7e6bc;color:#0b5e2d}
+  .serviceTable{width:100%;border-collapse:collapse;font-size:12px}.serviceTable th,.serviceTable td{border:1px solid var(--line);padding:7px;text-align:left}.serviceTable th{background:#e7f0ea;font-weight:950}
+  .infoBox{border:1px solid var(--line);background:#fbfdfb;border-radius:16px;padding:12px;display:grid;gap:8px}
+  .leadDesk{display:none}.leadDesk.show{display:grid;gap:14px}.leadCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.leadCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;cursor:pointer}.leadCardTop{display:flex;justify-content:space-between;gap:8px;align-items:start}.statusPending{background:#fff8db;color:#6e5200}.statusSold{background:#eafff1;color:#0d5a2b}.statusDeclined{background:#fff1f1;color:#8a1d1d}
+  .smallList{display:grid;gap:8px}
+  .userSettingsRow{border:1px solid var(--line);border-radius:14px;background:#fbfdfb;padding:10px;display:grid;grid-template-columns:1.2fr .8fr .8fr .7fr auto;gap:10px;align-items:end}
+  @media(max-width:760px){.userSettingsRow{grid-template-columns:1fr}}.compactInfo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.infoCell{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fbfdfb}.infoCell .k{font-size:10px;color:var(--muted);font-weight:950;text-transform:uppercase}.infoCell .v{font-size:13px;font-weight:900;margin-top:4px}
+  @media(max-width:1120px){.grid,.servicesOverlayGrid{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.actions{width:100%}}
+  @media(max-width:680px){.row2,.row3,.quoteGrid,.compactInfo,.toggles,.chipGrid{grid-template-columns:1fr}.actions .btn{flex:1}.modalFoot{flex-direction:column}}
+
+  @media(max-width:760px){
+    .topbar{align-items:flex-start;flex-direction:column;min-height:auto;padding:12px}
+    .topbarIdentity{width:100%;min-width:0}
+    .brandLogo{height:48px;max-width:104px}
+    .brand{font-size:22px}
+    #activeLeadLabel{max-width:calc(100vw - 160px)}
+  }
+
+
+#openServicesBtn{
+  font-weight:700;
+  border:2px solid var(--g);
+}
+
+  .deskControls{display:grid;grid-template-columns:1fr 220px 220px;gap:10px}
+  .readonlyBanner{border:1px solid #f0d18a;background:#fff8db;color:#6e5200;border-radius:14px;padding:10px 12px;font-weight:900}
+  .deskNoteBox{border:1px solid var(--line);border-radius:14px;background:#fbfdfb;padding:12px;display:grid;gap:10px}
+  .deskNoteItem{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px}
+  .deskNoteMeta{font-size:11px;font-weight:900;color:var(--muted);margin-bottom:4px}
+  @media(max-width:760px){.deskControls{grid-template-columns:1fr}.brandLogo{height:46px}}
+
+
+  .saveToast{
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    z-index:9999;
+    background:#1f8f55;
+    color:#fff;
+    padding:11px 16px;
+    border-radius:12px;
+    font-weight:950;
+    box-shadow:0 12px 28px rgba(16,34,23,.18);
+    opacity:0;
+    transform:translateY(8px);
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .saveToast.show{opacity:1;transform:translateY(0)}
+
+</style>
+
+
+<style id="premium-polish">
+  :root{
+    --lux-bg:#f7faf8;
+    --lux-card:#ffffff;
+    --lux-green:#1f8f55;
+    --lux-green-dark:#116a3c;
+    --lux-soft:#edf8f1;
+    --lux-line:#d9e8df;
+    --lux-ink:#102217;
+    --lux-muted:#60766a;
+  }
+
+  body{
+    background:
+      radial-gradient(circle at top left, rgba(31,143,85,.10), transparent 34rem),
+      linear-gradient(180deg,#f8fbf9 0%,#f2f7f4 100%) !important;
+  }
+
+  .topbar{
+    min-height:92px !important;
+    padding:16px 22px !important;
+    background:rgba(255,255,255,.94) !important;
+    backdrop-filter:blur(14px);
+    box-shadow:0 8px 24px rgba(16,34,23,.06);
+  }
+
+  .brandIdentity{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    min-width:280px;
+  }
+
+  .brandLogo{
+    width:96px;
+    max-height:62px;
+    object-fit:contain;
+    display:block;
+    filter:drop-shadow(0 5px 10px rgba(16,34,23,.10));
+  }
+
+  .brandText{
+    display:grid;
+    gap:4px;
+    align-content:center;
+  }
+
+  .brand{
+    font-size:28px !important;
+    line-height:.95;
+    letter-spacing:-.045em;
+    font-weight:950 !important;
+    color:#071d12;
+  }
+
+  .brandTag{
+    width:max-content;
+    max-width:280px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#edf8f1;
+    border:1px solid #d1e8db;
+    color:#21533a;
+    font-size:11px;
+    font-weight:950;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+
+  #activeLeadLabel{
+    margin-top:6px;
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    max-width:340px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #d9e8df;
+    color:#415a4d;
+    font-size:12px;
+    font-weight:900;
+    box-shadow:0 4px 12px rgba(16,34,23,.04);
+  }
+
+  .actions{
+    gap:9px !important;
+  }
+
+  .btn{
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+  }
+
+  .btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 22px rgba(16,34,23,.10) !important;
+  }
+
+  .btnPrimary{
+    background:linear-gradient(135deg,#1f8f55,#167a49) !important;
+    border-color:#167a49 !important;
+  }
+
+  .btnSoft{
+    background:#f7fcf9 !important;
+    border-color:#cfe5d8 !important;
+  }
+
+  .wrap{
+    padding-top:20px !important;
+  }
+
+  .card{
+    border:1px solid #dce9e1 !important;
+    border-radius:22px !important;
+    box-shadow:0 12px 32px rgba(16,34,23,.055) !important;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+
+  .card:hover{
+    box-shadow:0 16px 38px rgba(16,34,23,.075) !important;
+  }
+
+  .cardHead{
+    padding:13px 16px !important;
+    background:linear-gradient(135deg,#1f8f55,#167a49) !important;
+    font-size:14px;
+    letter-spacing:.01em;
+  }
+
+  .cardBody{
+    padding:16px !important;
+    gap:14px !important;
+  }
+
+  input,select,textarea{
+    border-color:#cfe0d6 !important;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  input:focus,select:focus,textarea:focus{
+    border-color:#64c58f !important;
+    box-shadow:0 0 0 4px rgba(31,143,85,.12) !important;
+  }
+
+  .metric{
+    border-color:#d6e7dd !important;
+    box-shadow:0 6px 18px rgba(16,34,23,.035);
+  }
+
+  .metric .v{
+    letter-spacing:-.03em;
+  }
+
+  .adjustBox,.serviceLine,.infoCell,.deskNoteBox{
+    border-color:#d8e8df !important;
+    box-shadow:0 6px 18px rgba(16,34,23,.035);
+  }
+
+  .chip{
+    transition:background .15s ease, border-color .15s ease, transform .15s ease;
+  }
+
+  .chip:hover{
+    transform:translateY(-1px);
+    border-color:#94d2ac;
+  }
+
+  .chip.on{
+    background:#e6f8ed !important;
+    border-color:#94d2ac !important;
+  }
+
+  .leadCard{
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+
+  .leadCard:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 32px rgba(16,34,23,.08);
+    border-color:#b8dbc6;
+  }
+
+  .modal{
+    border-radius:24px !important;
+  }
+
+  footer{
+    margin:38px auto 18px !important;
+    max-width:1320px;
+    padding:22px 18px !important;
+    border:1px solid #dce9e1 !important;
+    border-radius:22px;
+    background:rgba(255,255,255,.72);
+    box-shadow:0 10px 24px rgba(16,34,23,.045);
+  }
+
+  footer strong{
+    color:#102217;
+    font-size:14px;
+  }
+
+  @media(max-width:760px){
+    .topbar{
+      min-height:auto !important;
+      padding:12px !important;
+    }
+
+    .brandIdentity{
+      width:100%;
+      gap:12px;
+      min-width:0;
+    }
+
+    .brandLogo{
+      width:82px;
+      max-height:54px;
+    }
+
+    .brand{
+      font-size:23px !important;
+    }
+
+    .brandTag{
+      max-width:calc(100vw - 140px);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+  }
+</style>
+
+
+<style id="axis-final-polish">
+  .brandIdentity{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .brandLogo{
+    height:58px;
+    width:auto;
+    max-width:138px;
+    object-fit:contain;
+    display:block;
+    filter:drop-shadow(0 6px 12px rgba(16,34,23,.14));
+  }
+  .brandText{
+    display:grid;
+    gap:5px;
+    align-content:center;
+  }
+  .brand{
+    font-size:27px !important;
+    font-weight:950 !important;
+    letter-spacing:-.04em;
+    line-height:1;
+    color:#071d12;
+  }
+  .brandTag{
+    width:max-content;
+    max-width:280px;
+    padding:5px 10px;
+    border-radius:999px;
+    background:#edf8f1;
+    border:1px solid #d1e8db;
+    color:#21533a;
+    font-size:11px;
+    font-weight:950;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+  footer.axisFooter{
+    margin:40px auto 20px;
+    max-width:1320px;
+    padding:22px 18px;
+    border:1px solid #dce9e1;
+    border-radius:22px;
+    background:rgba(255,255,255,.78);
+    box-shadow:0 10px 24px rgba(16,34,23,.045);
+    text-align:center;
+    font-size:12px;
+    color:#60766a;
+  }
+  footer.axisFooter strong{
+    display:block;
+    color:#102217;
+    font-size:14px;
+    margin-bottom:4px;
+  }
+  .readonlyModeBanner{
+    border:1px solid #f0d18a;
+    background:#fff8db;
+    color:#6e5200;
+    border-radius:14px;
+    padding:10px 12px;
+    font-weight:900;
+    margin-bottom:12px;
+  }
+</style>
+
+
+
+
+
+
+
+
+<style id="footer-stick">
+html, body {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainContent {
+  flex: 1;
+}
+</style>
+
+
+<style id="footer-final-clean">
+.appFooter{
+  width:100%;
+  margin-top:auto !important;
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:30px 20px 20px !important;
+  color:#5f7a6a !important;
+}
+
+.footerInner{
+  max-width:1300px;
+  margin:0 auto;
+  padding:0 !important;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.footerBrand{
+  font-weight:800;
+  font-size:14px;
+  color:#102217 !important;
+}
+
+.footerSub{
+  font-size:12px;
+  color:#5f7a6a !important;
+  margin-top:4px;
+}
+
+.footerRight{
+  text-align:right;
+  font-size:12px;
+  color:#5f7a6a !important;
+}
+
+.footerMeta{
+  margin-top:4px;
+  font-size:11px;
+  opacity:.7;
+}
+
+@media(max-width:760px){
+  .footerInner{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .footerRight{
+    text-align:left;
+  }
+}
+</style>
+
+
+<style id="login-page-upgrade">
+  body:not(.logged-in) .mainContent,
+  body:not(.logged-in) .appFooter{
+    display:none !important;
+  }
+
+  body.logged-in #loginScreen{
+    display:none !important;
+  }
+
+  #loginScreen.loginPage{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:
+      radial-gradient(circle at top left, rgba(31,143,85,.14), transparent 34rem),
+      linear-gradient(180deg,#f8fbf9 0%,#eef6f1 100%);
+  }
+
+  #loginScreen.loginPage .modal{
+    width:min(460px,94vw);
+    max-height:none;
+    border-radius:28px;
+    border:1px solid #d7e7de;
+    box-shadow:0 24px 70px rgba(16,34,23,.14);
+    overflow:hidden;
+  }
+
+  #loginScreen.loginPage .modalHead{
+    background:#fff;
+    border-bottom:1px solid #d7e7de;
+    padding:22px;
+  }
+
+  #loginScreen.loginPage .modalTitle{
+    font-size:26px;
+    letter-spacing:-.04em;
+  }
+
+  #loginScreen.loginPage .modalBody{
+    padding:22px;
+  }
+
+  .loginBrand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+
+  .loginBrand .loginLogo{
+    width:96px;
+    max-height:62px;
+    object-fit:contain;
+    display:block;
+  }
+
+  .loginBrandText{
+    display:grid;
+    gap:4px;
+  }
+
+  .loginHint{
+    margin-top:8px;
+    padding:10px 12px;
+    border-radius:14px;
+    background:#eef8f2;
+    border:1px solid #d1e8db;
+    color:#21533a;
+    font-size:12px;
+    font-weight:850;
+  }
+</style>
+
+
+<style id="login-blank-fix">
+  body.logged-out .mainContent{
+    display:block !important;
+    flex:1;
+  }
+  body.logged-out #appScreen,
+  body.logged-out .appFooter{
+    display:none !important;
+  }
+  body.logged-in #loginScreen{
+    display:none !important;
+  }
+  body.logged-in #appScreen{
+    display:block !important;
+  }
+</style>
+
+
+<style id="add-service-button-polish">
+  #openServicesBtn{
+    background:#ffffff !important;
+    color:#116a3c !important;
+    border:1px solid rgba(255,255,255,.85) !important;
+    box-shadow:0 6px 14px rgba(16,34,23,.12);
+    min-height:32px;
+    padding:6px 12px;
+  }
+  #openServicesBtn:hover{
+    background:#eafff1 !important;
+    color:#0d5a2b !important;
+  }
+</style>
+
+
+<style id="login-final-fix">
+  body.logged-out .mainContent{
+    display:block !important;
+    flex:1;
+  }
+  body.logged-out #appScreen,
+  body.logged-out .appFooter{
+    display:none !important;
+  }
+  body.logged-in #loginScreen{
+    display:none !important;
+  }
+  body.logged-in #appScreen{
+    display:block !important;
+  }
+  #loginScreen{
+    display:flex;
+  }
+</style>
+
+
+<style id="viewonly-lead-fix-css">
+  .readonlyModeBanner{
+    border:1px solid #f0d18a;
+    background:#fff8db;
+    color:#6e5200;
+    border-radius:14px;
+    padding:10px 12px;
+    font-weight:900;
+    margin:0 0 12px;
+  }
+  .viewOnlyNotePanel{
+    border:1px solid #d7e7de;
+    background:#fbfdfb;
+    border-radius:18px;
+    padding:14px;
+    margin-bottom:14px;
+    box-shadow:0 6px 18px rgba(16,34,23,.035);
+  }
+  .viewOnlyNotePanel textarea{
+    margin-top:8px;
+    min-height:82px;
+  }
+  .viewOnlyNotesList{
+    display:grid;
+    gap:8px;
+    margin-top:10px;
+  }
+  .viewOnlyNoteItem{
+    border:1px solid #d7e7de;
+    border-radius:12px;
+    background:#fff;
+    padding:10px;
+  }
+  .viewOnlyNoteMeta{
+    font-size:11px;
+    font-weight:900;
+    color:#5c7468;
+    margin-bottom:4px;
+  }
+</style>
+
+</head>
+<body class="logged-out">
+<div class="mainContent">
+
+<div id="loginScreen" class="loginPage">
+  <div class="modal" style="width:min(430px,96vw)">
+    
+<div class="modalHead">
+  <div class="loginBrand">
+    <img src="data:image/webp;base64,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" alt="Kind Pest Control Logo" class="loginLogo">
+    <div class="loginBrandText">
+      <div class="modalTitle">Lead Console</div>
+      <div class="sub">Kind Pest Control</div>
+    </div>
+  </div>
+</div>
+    <div class="modalBody">
+      <div class="field"><label>Name</label><select id="loginName"></select></div>
+      <div class="field"><label>PIN</label><input id="loginPin" type="password" inputmode="numeric" placeholder="0000"></div>
+      <div id="loginError" style="color:#9b1c1c;font-weight:900;min-height:18px"></div>
+      <button class="btn btnPrimary" type="button" id="loginBtn">Log In</button>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+  <div class="topbar">
+    <div class="topbarIdentity">
+<div class="brandIdentity">
+  <img src="data:image/webp;base64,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" alt="Kind Pest Control Logo" class="brandLogo">
+  <div class="brandText">
+    <div class="brand">Lead Console</div>
+    <div class="brandTag">Internal sales workspace</div>
+  </div>
+</div><div class="sub leadOnly" id="activeLeadLabel">New Lead</div></div>
+    <div class="actions">
+      <button class="btn btnSoft" type="button" id="leadDeskBtn">Lead Desk</button>
+      <button class="btn btnSoft adminOnly" type="button" id="adminUsersBtn">Admin Settings</button>
+      <button class="btn btnSoft leadOnly" type="button" data-overlay="properties">Properties</button>
+      <button class="btn btnSoft leadOnly" type="button" data-overlay="followups">Follow-Ups</button>
+      <button class="btn btnSoft leadOnly" type="button" data-overlay="audit">Audit</button>
+      <button class="btn btnSoft leadOnly" type="button" data-overlay="serviceAdmin" id="adminTopBtn">Admin Adjust</button>
+      <button class="btn btnPrimary" type="button" id="saveLeadBtn">Save Lead</button>
+      <button class="btn" type="button" id="newLeadBtn">New Lead</button>
+      <button class="btn btnSoft" type="button" id="logoutBtn">Log Out</button>
+    </div>
+  </div>
+
+  <div class="wrap" id="formView">
+    <div class="grid">
+      <section class="card">
+        <div class="cardHead">Customer Info</div>
+        <div class="cardBody">
+          <div class="row2"><button class="pill on" type="button" data-customer-type="customer">Customer</button><button class="pill" type="button" data-customer-type="nonCustomer">Non-Customer</button></div>
+          <div class="field"><label>Customer Name</label><input id="custName"></div>
+          <div class="row2"><div class="field"><label>Phone</label><input id="custPhone" type="tel"></div><div class="field"><label>Email</label><input id="custEmail" type="email"></div></div>
+          <div class="field"><label>Address</label><input id="custAddress"></div>
+          <div class="row3"><div class="field"><label>City</label><input id="custCity"></div><div class="field"><label>State</label><input id="custState" value="NC"></div><div class="field"><label>Zip</label><input id="custZip"></div></div>
+          <div class="row2"><div class="field"><label>Lead Source</label><input id="leadSource"></div><div class="field"><label>Referred By</label><input id="referredBy"></div></div>
+          <div class="field"><label>Status</label><select id="leadStatus"><option>Pending</option><option>No Contact Yet</option><option>Sold QT</option><option>Sold Bundle</option><option>Sold Other</option><option>Declined</option><option>Misc</option></select></div>
+          <div class="field"><label>Notes</label><textarea id="custNotes"></textarea></div>
+          <div class="adjustBox">
+            <div class="serviceName">Checklist</div>
+            <div class="chipGrid">
+              <label class="chip"><input type="checkbox" id="chkINT"> INT</label>
+              <label class="chip"><input type="checkbox" id="chkPS"> PS</label>
+              <label class="chip"><input type="checkbox" id="chkWD"> WD</label>
+              <label class="chip"><input type="checkbox" id="chkGR"> GR</label>
+              <label class="chip"><input type="checkbox" id="chkLB"> LB</label>
+              <label class="chip"><input type="checkbox" id="chkRS"> RS</label>
+            </div>
+            <label class="chip" style="width:100%;justify-content:center"><input type="checkbox" id="chkAutopay"> AUTOPAY</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead"><span>QT + SM Quote</span><button class="btn btnSoft leadOnly" type="button" id="openServicesBtn" data-overlay="services">+ Add Service</button></div>
+        <div class="cardBody">
+          <div class="toggles"><button class="toggle on" id="btnQT" type="button">QT</button><button class="toggle" id="btnSM" type="button">SM</button><button class="toggle" id="btnYIF" type="button">YIF</button><button class="toggle" id="btnBundle" type="button">Bundle</button></div>
+          <div class="row2"><div class="field"><label>SQFT</label><input id="sqft" type="number" min="0"></div><div class="field"><label>Termite LF</label><input id="termiteLf" type="number" min="0"></div></div>
+          <div class="quoteGrid">
+            <div class="metric"><div class="k">QT Rate</div><div class="v" id="qtRateDisplay">$0.00</div><div class="sub">Monthly <span id="qtMonthlyDisplay">$0</span></div></div>
+            <div class="metric"><div class="k">SM Rate</div><div class="v" id="smRateDisplay">$0.00</div><div class="sub">Monthly <span id="smMonthlyDisplay">$0</span></div></div>
+            <div class="metric"><div class="k">Total Monthly</div><div class="v" id="totalMonthlyDisplay">$0 / mo</div><div class="sub">YIF <span id="totalYifDisplay">$0.00</span></div></div>
+            <div class="metric"><div class="k">Bundle Monthly</div><div class="v" id="bundleMonthlyDisplay">$0 / mo</div><div class="sub">YIF <span id="bundleYifDisplay">$0.00</span></div></div>
+          </div>
+          <div class="totalsPanel"><div class="totalsList">
+            <div class="totalsRow"><span class="lab">Bundle QT</span><span class="amt" id="bundleQtRow">$0.00</span></div>
+            <div class="totalsRow"><span class="lab">Monthly</span><span class="amt" id="plainMonthlyRow">$0 / mo</span></div>
+            <div class="totalsRow"><span class="lab">Bundle Monthly</span><span class="amt" id="bundleMonthlyRow">$0 / mo</span></div>
+            <div class="totalsRow"><span class="lab">YIF</span><span class="amt" id="plainYifRow">$0.00</span></div>
+            <div class="totalsRow"><span class="lab">Bundle YIF</span><span class="amt" id="bundleYifRow">$0.00</span></div>
+          </div></div>
+          <div class="pricingSummary" id="otherServicesSummary"></div>
+      </section>
+
+      <section class="card">
+        <div class="cardHead">Adjust</div>
+        <div class="cardBody">
+          <div class="adjustBox"><div class="serviceTop"><div class="serviceName">QT</div><span><span class="suggestBadge">Suggested</span> <strong id="qtSuggestedLabel">$0.00</strong></span></div>
+            <div class="row2"><div class="field"><label>QT Quote</label><input id="qtQuote" type="number" step="0.01"></div><div class="field"><label>Initial</label><input id="qtInit" type="number" step="0.01"></div><div class="field"><label>Monthly</label><input id="qtMonthlyRead" class="readonly" readonly></div><div class="field"><label>YIF</label><input id="qtYifRead" class="readonly" readonly></div></div>
+          </div>
+          <div class="adjustBox"><div class="serviceTop"><div class="serviceName">SM</div><span><span class="suggestBadge">Suggested</span> <strong id="smSuggestedLabel">$0.00</strong></span></div>
+            <div class="row2"><div class="field"><label>SM Quote</label><input id="smQuote" type="number" step="0.01"></div><div class="field"><label>Install Fee</label><input id="smInstall" type="number" step="0.01"></div><div class="field"><label>Monthly</label><input id="smMonthlyRead" class="readonly" readonly></div><div class="field"><label>Year 1</label><input id="smYifRead" class="readonly" readonly></div></div>
+          </div>
+          <div id="otherServicesAdjust" class="pricingSummary"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap leadDesk" id="deskView"><section class="card"><div class="cardHead"><span>Lead Desk</span><button class="btn" id="returnFormBtn" type="button">Back to Lead</button></div><div class="cardBody"><div class="deskControls"><div class="field"><label>Search</label><input id="deskSearch" placeholder="Name, phone, address"></div><div class="field"><label>User</label><select id="deskOwnerFilter"><option value="All">All Users</option></select></div><div class="field"><label>Status</label><select id="deskStatus"><option>All</option><option>Pending</option><option>No Contact Yet</option><option>Sold QT</option><option>Sold Bundle</option><option>Sold Other</option><option>Declined</option><option>Misc</option></select></div></div><div class="leadCards" id="leadCards"></div></div></section></div>
+</div>
+
+<div class="overlay" id="overlay-services">
+  <div class="modal serviceModal">
+    <div class="modalHead"><div><div class="modalTitle">Other Services</div><div class="sub">QT and SM stay on the main page. Add all other services here.</div></div><button class="btn" data-close type="button">Close</button></div>
+    <div class="modalBody"><div class="servicesOverlayGrid">
+      <div class="serviceList"><div class="serviceSearch"><input id="serviceSearch" placeholder="Search services"></div><div class="serviceItems" id="serviceChoices"></div></div>
+      <div class="setupPanel">
+        <div class="setupHead">
+          <div class="serviceTop"><div><div class="modalTitle" id="setupTitle">Select a service</div><div class="sub" id="setupSub" style="color:#5c7468">Pricing setup will show here.</div></div><span class="badge suggestBadge2" id="setupSuggestedBadge">$0.00</span></div>
+          <div class="tabRow"><button class="tabBtn on" type="button" data-service-tab="pricing">Pricing</button><button class="tabBtn" type="button" data-service-tab="info">Info</button><button class="tabBtn" type="button" data-service-tab="admin" id="adminServiceTabBtn">Admin Adjust</button></div>
+        </div>
+        <div class="setupBody" id="serviceSetupBody"><div class="mini">Choose a service to start.</div></div>
+      </div>
+    </div></div>
+    <div class="modalFoot"><button class="btn" data-close type="button">Close</button><div class="actions"><button class="btn btnSoft" type="button" id="resetSetupBtn">Reset</button><button class="btn btnPrimary" type="button" id="addServiceBtn">Add Service</button></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-serviceAdmin"><div class="modal"><div class="modalHead"><div><div class="modalTitle">Admin Service Settings</div><div class="sub">Temporary local settings for service info/adjustments. Later this can connect to backend settings.</div></div><button class="btn" data-close type="button">Close</button></div><div class="modalBody" id="adminSettingsBody"></div><div class="modalFoot"><button class="btn btnPrimary" type="button" id="saveAdminSettingsBtn">Save Settings</button></div></div></div>
+
+<div class="overlay" id="overlay-properties"><div class="modal"><div class="modalHead"><div class="modalTitle">Properties</div><button class="btn" data-close type="button">Close</button></div><div class="modalBody"><div class="compactInfo" id="propertiesContent"></div></div></div></div>
+<div class="overlay" id="overlay-followups"><div class="modal"><div class="modalHead"><div class="modalTitle">Follow-Ups</div><button class="btn" data-close type="button">Close</button></div><div class="modalBody"><div class="smallList" id="followupRows"></div><button class="btn btnSoft" type="button" id="logFollowupBtn">Log Next Follow-Up</button></div></div></div>
+<div class="overlay" id="overlay-audit"><div class="modal"><div class="modalHead"><div class="modalTitle">Audit</div><button class="btn" data-close type="button">Close</button></div><div class="modalBody"><div class="row2"><div class="field"><label>Audited</label><select id="auditAudited"><option>No</option><option>Yes</option></select></div><div class="field"><label>Notes</label><input id="auditNotes"></div></div></div></div></div>
+
+
+<div class="overlay" id="overlay-users">
+  <div class="modal">
+    <div class="modalHead">
+      <div>
+        <div class="modalTitle">Admin Settings</div>
+        <div class="sub">Add users, set PINs, assign roles, and turn users on/off.</div>
+      </div>
+      <button class="btn" data-close type="button">Close</button>
+    </div>
+    <div class="modalBody">
+      <div class="smallList" id="usersSettingsList"></div>
+      <button class="btn btnSoft" type="button" id="addUserRowBtn">+ Add User</button>
+    </div>
+    <div class="modalFoot">
+      <button class="btn" data-close type="button">Cancel</button>
+      <button class="btn btnPrimary" type="button" id="saveUsersBtn">Save Users</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="overlay-deskNote">
+  <div class="modal">
+    <div class="modalHead">
+      <div>
+        <div class="modalTitle" id="deskNoteTitle">Lead Notes</div>
+        <div class="sub" id="deskNoteSub">View-only lead access</div>
+      </div>
+      <button class="btn" data-close type="button">Close</button>
+    </div>
+    <div class="modalBody">
+      <div class="readonlyBanner">This lead belongs to another user. You can view the summary and leave a note, but you cannot edit their lead sheet.</div>
+      <div class="compactInfo" id="deskNoteLeadSummary"></div>
+      <div class="deskNoteBox">
+        <div class="serviceName">Leave a note for the lead owner</div>
+        <textarea id="deskNoteText" placeholder="Example: Customer called in while you were out — adjusted pricing."></textarea>
+        <button class="btn btnPrimary" type="button" id="saveDeskNoteBtn">Save Note</button>
+      </div>
+      <div class="smallList" id="deskNotesList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="saveToast" class="saveToast">Saved</div>
+<script>
+const DEFAULT_USERS = [{ name:'Admin', pin:'0000', role:'manager', active:'yes' }];
+const API_BASE = '/.netlify/functions/api';
+let backendUsers = [...DEFAULT_USERS];
+let cloudReady = false;
+let currentLoginPin = '';
+
+async function apiCall(payload){
+  if(location.protocol === 'file:'){
+    throw new Error('Cloud functions are unavailable when opened locally. Deploy to Netlify or use Netlify Dev.');
+  }
+  const resp = await fetch(API_BASE, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload || {})
+  });
+  const data = await resp.json();
+  if(!resp.ok || data.ok === false) throw new Error(data.error || 'Cloud request failed');
+  return data;
+}
+
+async function loadCloudData(){
+  try{
+    const data = await apiCall({action:'getData'});
+    cloudReady = true;
+    backendUsers = Array.isArray(data.users) && data.users.length ? data.users : [...DEFAULT_USERS];
+    $('loginName').innerHTML = backendUsers
+      .filter(u => String(u.active || 'yes').toLowerCase() !== 'no')
+      .map(u=>`<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+    if(Array.isArray(data.leads)){
+      setStore({leads:data.leads});
+      const last = localStorage.getItem(LAST_KEY);
+      const lead = (last && getLead(last)) || data.leads[0];
+      if(lead) loadLead(lead);
+    }
+    if(data.serviceSettings){
+      localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(data.serviceSettings));
+    }
+  }catch(err){
+    console.warn('Cloud load failed; using local fallback.', err);
+    cloudReady = false;
+    mergeLocalUsersIntoLogin();
+  }
+}
+
+async function cloudSaveLead(lead){
+  try{ await apiCall({action:'upsertLead', lead}); cloudReady = true; }
+  catch(err){ console.warn('Cloud save failed; saved locally only for now.', err); cloudReady = false; }
+}
+
+async function cloudSaveSettings(settings){
+  try{ await apiCall({action:'updateServiceSettings', serviceSettings:settings}); cloudReady = true; }
+  catch(err){ console.warn('Cloud settings save failed; saved locally only for now.', err); cloudReady = false; }
+}
+const STORAGE_KEY = 'kindLeadConsole.qtSmMainOtherOverlay.v2';
+const LAST_KEY = 'kindLeadConsole.qtSmMainOtherOverlay.lastLead.v2';
+const ADMIN_SETTINGS_KEY = 'kindLeadConsole.serviceAdminSettings.v1';
+const YIF_DISCOUNT = 0.05, BUNDLE_DISC = 10, SM_RATE_PER_LF = 1.5, SM_MIN_YEARLY = 300;
+const qtTiers=[{min:1000,max:1499,qt:139},{min:1500,max:2499,qt:159},{min:2500,max:3499,qt:179},{min:3500,max:3999,qt:199},{min:4000,max:4499,qt:209},{min:4500,max:999999,qt:219}];
+const fatTiers=[{min:0,max:5000,price:180,label:'0-5000 sqft'},{min:5000.01,max:6000,price:200,label:'5000-6000 sqft'},{min:6000.01,max:7000,price:220,label:'6000-7000 sqft'},{min:7000.01,max:8000,price:255,label:'7000-8000 sqft'},{min:8000.01,max:10000,price:280,label:'8000-10,000 sqft'},{min:10000.01,max:15000,price:305,label:'10,000-15,000 sqft'},{min:15000.01,max:20000,price:330,label:'15,000-20,000 sqft'},{min:20000.01,max:30000,price:430,label:'20,000-30,000 sqft'},{min:30000.01,max:43560,price:650,label:'30,000-43,560 sqft'}];
+const serviceCatalog=[
+{id:'fat',name:'FAT - Fire Ant Treatment',customer:180,nonCustomer:180,frequency:'One-time / yard treatment',kind:'fat',info:'Fire ant treatment priced by measured yard/treatment SQFT. This uses its own measurement and is separate from termite LF.'},
+{id:'wdir',name:'WDIR',customer:99,nonCustomer:199,frequency:'Valid 30 days',kind:'flat',info:'Wood Destroying Insect Report. Valid for 30 days.'},
+{id:'mosquito3',name:'Mosquito Reduction',customer:69,nonCustomer:89,frequency:'Every 3 weeks',kind:'flat',info:'Mosquito reduction recurring service every 3 weeks.'},
+{id:'mosquito4',name:'Mosquito Monthly',customer:69,nonCustomer:99,frequency:'Every 4 weeks',kind:'flat',info:'Monthly mosquito service every 4 weeks.'},
+{id:'mft',name:'Mosquito/Flea/Tick',customer:89,nonCustomer:109,frequency:'Every 3 weeks',kind:'flat',info:'Yard and foliage fogging for mosquito/flea/tick.'},
+{id:'snake',name:'Snake Away',customer:50,nonCustomer:99,frequency:'Every 2 months seasonal',kind:'flat',info:'Seasonal service, typically March through October.'},
+{id:'voles',name:'Voles',customer:0,nonCustomer:399,frequency:'One-time service',kind:'flat',info:'Customers: free as many times as needed for the one-time service.'},
+{id:'wasp',name:'Wasp Removal',customer:0,nonCustomer:199,frequency:'One-time service',kind:'flat',info:'Free with QT for customers; non-customer pricing applies otherwise.'},
+{id:'yellow',name:'Yellow Jacket Removal',customer:399,nonCustomer:499,frequency:'One-time service',kind:'flat',info:'One-time service with 30-day warranty for treated nest site.'},
+{id:'bedbug',name:'Bed Bug',customer:399,nonCustomer:499,frequency:'Weekly x 3',kind:'rooms',additionalCustomer:299,additionalNonCustomer:399,info:'Must treat all bedrooms. Prep work is required before service.'},
+{id:'german',name:'German Roaches',customer:199,nonCustomer:299,frequency:'Initial + follow-ups',kind:'followup',followCustomer:59,followNonCustomer:89,info:'All cabinets and pantry must be cleaned out. Follow-ups every 30 days until gone.'},
+{id:'fleas',name:'Indoor Fleas',customer:129,nonCustomer:249,frequency:'Per carpeted room',kind:'rooms',info:'Carpeted rooms only. Customer must leave house for 4-6 hours during treatment.'},
+{id:'carpBee',name:'Carpenter Bee Traps',customer:40,nonCustomer:50,frequency:'One-time service',kind:'flat',info:'Carpenter bee trap service.'},
+{id:'rodentTrap',name:'Rodent Trapping',customer:299,nonCustomer:399,frequency:'5 services',kind:'flat',info:'Mouse trapping starts at customer/non-customer rate. Rat trapping may be higher.'}
+];
+
+let currentUser=null, activeLeadId=null, readOnlyLeadMode=false, deskNoteLeadId=null, customerType='customer', autosaveTimer=null, selectedServiceId=null, editingServiceUid=null, currentServiceTab='pricing';
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString(undefined,{style:'currency',currency:'USD'});
+const money0=n=>(Number(n)||0).toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0});
+const ceil=n=>Math.ceil(Number(n)||0);
+function isAdmin(){return currentUser && currentUser.role === 'manager'}
+function applyRoleVisibility(){const show=isAdmin();document.querySelectorAll('.adminOnly').forEach(el=>el.classList.toggle('hide',!show));const top=$('adminTopBtn');if(top)top.classList.toggle('hide',!show);const tab=$('adminServiceTabBtn');if(tab)tab.classList.toggle('hide',!show)}
+function setViewMode(mode){
+  const leadOnlyBtns = document.querySelectorAll('.leadOnly');
+  const isDesk = mode === 'desk';
+  leadOnlyBtns.forEach(btn => {
+    btn.classList.toggle('hide', isDesk);
+  });
+}
+function store(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{leads:[]}}catch{return{leads:[]}}}
+function setStore(data){localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}
+function adminSettings(){try{return JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY))||{}}catch{return{}}}
+function setAdminSettings(data){localStorage.setItem(ADMIN_SETTINGS_KEY,JSON.stringify(data));cloudSaveSettings(data)}
+function newId(){return 'lead_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)}
+function blankLead(){const now=new Date().toISOString();return{id:newId(),owner:currentUser?.name||'Admin',createdAt:now,updatedAt:now,status:'Pending',customerType:'customer',customer:{name:'',phone:'',email:'',address:'',city:'',state:'NC',zip:'',leadSource:'',referredBy:'',notes:''},mainQuote:{qtOn:true,smOn:false,yifOn:false,bundleOn:false,sqft:'',termiteLf:'',qtQuote:'',qtInit:'',smQuote:'',smInstall:''},services:[],checklist:{INT:false,PS:false,WD:false,GR:false,LB:false,RS:false,AUTOPAY:false},followups:Array.from({length:5},()=>({at:'',notes:''})),deskNotes:[],audit:{audited:'No',notes:''}}}
+function getLead(id){return store().leads.find(l=>l.id===id)}
+function saveLeadObject(lead){if(readOnlyLeadMode)return;const data=store();const idx=data.leads.findIndex(l=>l.id===lead.id);lead.updatedAt=new Date().toISOString();if(idx>=0)data.leads[idx]=lead;else data.leads.unshift(lead);setStore(data);localStorage.setItem(LAST_KEY,lead.id);activeLeadId=lead.id;renderAll();cloudSaveLead(lead)}
+
+function forceSaveLeadObject(lead){
+  const oldMode = readOnlyLeadMode;
+  readOnlyLeadMode = false;
+  saveLeadObject(lead);
+  readOnlyLeadMode = oldMode;
+}
+
+function collectLead(){const lead=getLead(activeLeadId)||blankLead();if(!lead.owner)lead.owner=currentUser?.name||'Admin';lead.customerType=customerType;lead.status=$('leadStatus').value;lead.customer={name:$('custName').value,phone:$('custPhone').value,email:$('custEmail').value,address:$('custAddress').value,city:$('custCity').value,state:$('custState').value,zip:$('custZip').value,leadSource:$('leadSource').value,referredBy:$('referredBy').value,notes:$('custNotes').value};lead.mainQuote={qtOn:$('btnQT').classList.contains('on'),smOn:$('btnSM').classList.contains('on'),yifOn:$('btnYIF').classList.contains('on'),bundleOn:$('btnBundle').classList.contains('on'),sqft:$('sqft').value,termiteLf:$('termiteLf').value,qtQuote:$('qtQuote').value,qtInit:$('qtInit').value,smQuote:$('smQuote').value,smInstall:$('smInstall').value};lead.checklist={INT:$('chkINT').checked,PS:$('chkPS').checked,WD:$('chkWD').checked,GR:$('chkGR').checked,LB:$('chkLB').checked,RS:$('chkRS').checked,AUTOPAY:$('chkAutopay').checked};lead.audit={audited:$('auditAudited').value,notes:$('auditNotes').value};return lead}
+function setToggle(id,on){$(id).classList.toggle('on',!!on)}
+function loadLead(lead){activeLeadId=lead.id;customerType=lead.customerType||'customer';document.querySelectorAll('[data-customer-type]').forEach(b=>b.classList.toggle('on',b.dataset.customerType===customerType));$('leadStatus').value=lead.status||'Pending';$('custName').value=lead.customer?.name||'';$('custPhone').value=lead.customer?.phone||'';$('custEmail').value=lead.customer?.email||'';$('custAddress').value=lead.customer?.address||'';$('custCity').value=lead.customer?.city||'';$('custState').value=lead.customer?.state||'NC';$('custZip').value=lead.customer?.zip||'';$('leadSource').value=lead.customer?.leadSource||'';$('referredBy').value=lead.customer?.referredBy||'';$('custNotes').value=lead.customer?.notes||'';const mq=lead.mainQuote||{};setToggle('btnQT',mq.qtOn??true);setToggle('btnSM',mq.smOn??false);setToggle('btnYIF',mq.yifOn??false);setToggle('btnBundle',mq.bundleOn??false);$('sqft').value=mq.sqft||'';$('termiteLf').value=mq.termiteLf||'';$('qtQuote').value=mq.qtQuote||'';$('qtInit').value=mq.qtInit||'';$('smQuote').value=mq.smQuote||'';$('smInstall').value=mq.smInstall||'';const c=lead.checklist||{};['INT','PS','WD','GR','LB','RS'].forEach(x=>$('chk'+x).checked=!!c[x]);$('chkAutopay').checked=!!c.AUTOPAY;updateChecklistChips();$('auditAudited').value=lead.audit?.audited||'No';$('auditNotes').value=lead.audit?.notes||'';calcMainQuote();renderAll()}
+function updateChecklistChips(){document.querySelectorAll('.chip').forEach(c=>{const i=c.querySelector('input');c.classList.toggle('on',!!i?.checked)})}
+function scheduleAutosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>saveLeadObject(collectLead()),300)}
+function suggestQt(sqft){const s=Number(sqft);if(!Number.isFinite(s)||s<=0)return 0;const row=qtTiers.find(t=>s>=t.min&&s<=t.max);return row?row.qt:0}
+function calcMainQuote(){const qtOn=$('btnQT').classList.contains('on'),smOn=$('btnSM').classList.contains('on'),yifOn=$('btnYIF').classList.contains('on'),bundleOn=$('btnBundle').classList.contains('on');const sqft=Number($('sqft').value),lf=Number($('termiteLf').value);const qtSuggested=suggestQt(sqft);const smSuggested=Number.isFinite(lf)&&lf>0?Math.max(lf*SM_RATE_PER_LF,SM_MIN_YEARLY):SM_MIN_YEARLY;const smInstallSuggested=Number.isFinite(lf)&&lf>0?Math.max(lf*1,199):199;$('qtSuggestedLabel').textContent=money(qtSuggested);$('smSuggestedLabel').textContent=money(smSuggested);const qtBase=$('qtQuote').value!==''?Number($('qtQuote').value):qtSuggested;const qtInit=$('qtInit').value!==''?Number($('qtInit').value):qtBase;const smBase=$('smQuote').value!==''?Number($('smQuote').value):smSuggested;const smInstall=$('smInstall').value!==''?Number($('smInstall').value):smInstallSuggested;$('qtInit').placeholder=qtBase>0?String(Math.round(qtBase)):'';$('smInstall').placeholder=smInstallSuggested>0?String(Math.round(smInstallSuggested)):'';const bundleApplies=bundleOn&&qtOn&&smOn;const qtBundled=bundleApplies?Math.max(0,qtBase-BUNDLE_DISC):qtBase;const qtMonthlyPlain=qtOn?ceil(qtBase/3):0,qtMonthlyBundle=qtOn?ceil(qtBundled/3):0,smMonthly=smOn?ceil(smBase/12):0;const qtYifPlainBase=(qtBase*4)+qtInit,qtYifBundleBase=(qtBundled*4)+qtInit;const qtYifPlain=qtOn?(yifOn?qtYifPlainBase*(1-YIF_DISCOUNT):qtYifPlainBase):0;const qtYifBundle=qtOn?(yifOn?qtYifBundleBase*(1-YIF_DISCOUNT):qtYifBundleBase):0;const smYif=smOn?smBase+smInstall:0;const plainMonthlyTotal=qtMonthlyPlain+smMonthly,bundleMonthlyTotal=qtMonthlyBundle+smMonthly,plainYifTotal=qtYifPlain+smYif,bundleYifTotal=qtYifBundle+smYif;const shownQt=qtOn?(bundleApplies?qtBundled:qtBase):0;const shownQtMo=qtOn?(bundleApplies?qtMonthlyBundle:qtMonthlyPlain):0;$('qtRateDisplay').textContent=money(shownQt);$('qtMonthlyDisplay').textContent=money0(shownQtMo);$('smRateDisplay').textContent=money(smOn?smBase:0);$('smMonthlyDisplay').textContent=money0(smMonthly);$('totalMonthlyDisplay').textContent=`${money0(plainMonthlyTotal)} / mo`;$('totalYifDisplay').textContent=money(plainYifTotal);$('bundleMonthlyDisplay').textContent=`${money0(bundleMonthlyTotal)} / mo`;$('bundleYifDisplay').textContent=money(bundleYifTotal);$('bundleQtRow').textContent=money(qtOn?qtBundled:0);$('plainMonthlyRow').textContent=`${money0(plainMonthlyTotal)} / mo`;$('bundleMonthlyRow').textContent=`${money0(bundleMonthlyTotal)} / mo`;$('plainYifRow').textContent=money(plainYifTotal);$('bundleYifRow').textContent=money(bundleYifTotal);$('qtMonthlyRead').value=money0(bundleApplies?qtMonthlyBundle:qtMonthlyPlain);$('qtYifRead').value=money(bundleApplies?qtYifBundle:qtYifPlain);$('smMonthlyRead').value=money0(smMonthly);$('smYifRead').value=money(smYif)}
+function getService(id){const cat=serviceCatalog.find(s=>s.id===id);const settings=adminSettings()[id]||{};return {...cat,...settings,customer:Number(settings.customer??cat.customer),nonCustomer:Number(settings.nonCustomer??cat.nonCustomer),info:settings.info||cat.info}}
+function basePrice(cat){return customerType==='customer'?Number(cat.customer):Number(cat.nonCustomer)}
+function fatSuggestedFromSqft(sqft){const s=Number(sqft);if(!Number.isFinite(s)||s<=0)return 0;if(s>43560)return Math.ceil(s/43560)*650;const row=fatTiers.find(t=>s>=t.min&&s<=t.max);return row?row.price:0}
+function calculateOtherSuggestion(cat,inputs={}){if(cat.kind==='fat')return fatSuggestedFromSqft(inputs.fatSqft);if(cat.kind==='rooms'){const rooms=Math.max(Number(inputs.rooms)||1,1);if(cat.id==='bedbug'){const add=customerType==='customer'?cat.additionalCustomer:cat.additionalNonCustomer;return basePrice(cat)+Math.max(0,rooms-1)*add}return basePrice(cat)*rooms}if(cat.kind==='followup'){const followups=Math.max(Number(inputs.followups)||0,0);const add=customerType==='customer'?cat.followCustomer:cat.followNonCustomer;return basePrice(cat)+(followups*add)}return basePrice(cat)}
+function effectiveServicePrice(service){const override=String(service.override??'').trim();if(override!==''&&!Number.isNaN(Number(override)))return Number(override);return service.suggested||0}
+function serviceDescription(service){const parts=[];if(service.inputs?.fatSqft)parts.push(`${service.inputs.fatSqft} FAT sqft`);if(service.inputs?.rooms)parts.push(`${service.inputs.rooms} room(s)`);if(service.inputs?.followups)parts.push(`${service.inputs.followups} follow-up(s)`);return parts.join(' · ')}
+function renderOtherServices(){
+  const lead=getLead(activeLeadId)||collectLead();
+  const summary=$('otherServicesSummary');
+  const adjust=$('otherServicesAdjust');
+  const totalEl=$('otherServicesTotal');
+
+  if(!summary && !adjust) return;
+
+  const services=Array.isArray(lead.services)?lead.services:[];
+
+  if(!services.length){
+    if(summary) summary.innerHTML='<div class="mini">No other services added yet.</div>';
+    if(adjust) adjust.innerHTML='';
+    if(totalEl) totalEl.textContent=money(0);
+    return;
+  }
+
+  let total=0;
+
+  if(summary){
+    summary.innerHTML=services.map(s=>{
+      const price=effectiveServicePrice(s);
+      total+=price;
+      return `<div class="serviceLine">
+        <div class="serviceTop">
+          <div>
+            <div class="serviceName">${escapeHtml(s.name)}</div>
+            <div class="mini">${escapeHtml(s.frequency||'')}${serviceDescription(s)?' · '+escapeHtml(serviceDescription(s)):''}</div>
+          </div>
+          <div class="price">${money(price)}</div>
+        </div>
+        <div class="actions">
+          <button class="btn btnSoft" type="button" onclick="editService('${s.uid}')">Edit</button>
+          <button class="btn btnDanger" type="button" onclick="removeService('${s.uid}')">Remove</button>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    services.forEach(s=>{total+=effectiveServicePrice(s);});
+  }
+
+  if(totalEl) totalEl.textContent=money(total);
+
+  if(adjust){
+    adjust.innerHTML=services.map(s=>`
+      <div class="adjustBox">
+        <div class="serviceTop">
+          <div>
+            <div class="serviceName">${escapeHtml(s.name)}</div>
+            <div class="mini">Suggested: ${money(s.suggested)} · Clear override to use suggestion.</div>
+          </div>
+          <span class="badge suggestBadge2">${money(effectiveServicePrice(s))}</span>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Suggested</label><input class="readonly" readonly value="${money(s.suggested)}"></div>
+          <div class="field"><label>Override</label><input data-override="${s.uid}" type="number" step="0.01" placeholder="${s.suggested}" value="${escapeHtml(s.override??'')}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    adjust.querySelectorAll('[data-override]').forEach(input=>input.addEventListener('input',()=>{
+      const lead=collectLead();
+      const svc=lead.services.find(x=>x.uid===input.dataset.override);
+      if(svc) svc.override=input.value;
+      saveLeadObject(lead);
+    }));
+  }
+}
+function renderProperties(){const lead=getLead(activeLeadId)||collectLead();const info=[['Owner',currentUser?.name||'Admin'],['Status',lead.status||'Pending'],['Customer Type',lead.customerType==='nonCustomer'?'Non-Customer':'Customer'],['Lead Source',lead.customer?.leadSource||'—'],['Created',new Date(lead.createdAt).toLocaleString()],['Updated',new Date(lead.updatedAt).toLocaleString()]];$('propertiesContent').innerHTML=info.map(([k,v])=>`<div class="infoCell"><div class="k">${k}</div><div class="v">${escapeHtml(v)}</div></div>`).join('')}
+function renderFollowups(){const lead=getLead(activeLeadId)||collectLead();while(lead.followups.length<5)lead.followups.push({at:'',notes:''});$('followupRows').innerHTML=lead.followups.slice(0,5).map((f,i)=>`<div class="row2"><div class="field"><label>Attempt ${i+1}</label><input value="${escapeHtml(f.at?new Date(f.at).toLocaleString():'')}" readonly></div><div class="field"><label>Notes</label><input data-fu-note="${i}" value="${escapeHtml(f.notes||'')}" placeholder="Notes"></div></div>`).join('');$('followupRows').querySelectorAll('[data-fu-note]').forEach(input=>input.addEventListener('input',()=>{const lead=collectLead();lead.followups[Number(input.dataset.fuNote)].notes=input.value;saveLeadObject(lead)}))}
+
+function isLeadOwner(lead){return !!lead && (lead.owner === currentUser?.name || isAdmin())}
+function visibleOwnerName(lead){return lead.owner || 'Unassigned'}
+function populateDeskOwnerFilter(){
+  const sel = $('deskOwnerFilter');
+  if(!sel) return;
+  const current = sel.value || 'All';
+  const owners = new Set();
+  store().leads.forEach(l=>owners.add(l.owner || 'Unassigned'));
+  (backendUsers || []).forEach(u=>owners.add(u.name));
+  sel.innerHTML = '<option value="All">All Users</option>' + [...owners].filter(Boolean).sort().map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===current)) sel.value=current;
+}
+
+
+function isLeadOwner(lead){
+  return !!lead && (lead.owner === currentUser?.name || isAdmin());
+}
+function visibleOwnerName(lead){
+  return lead?.owner || 'Unassigned';
+}
+function populateDeskOwnerFilter(){
+  const sel = $('deskOwnerFilter');
+  if(!sel) return;
+  const current = sel.value || 'All';
+  const owners = new Set();
+  store().leads.forEach(l=>owners.add(l.owner || 'Unassigned'));
+  (backendUsers || []).forEach(u=>owners.add(u.name));
+  sel.innerHTML = '<option value="All">All Users</option>' + [...owners].filter(Boolean).sort().map(o=>`<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===current)) sel.value=current;
+}
+function forceSaveLeadObject(lead){
+  const oldMode = readOnlyLeadMode;
+  readOnlyLeadMode = false;
+  saveLeadObject(lead);
+  readOnlyLeadMode = oldMode;
+}
+function ensureViewOnlyPanel(){
+  let banner = document.getElementById('readonlyModeBanner');
+  if(!banner){
+    banner = document.createElement('div');
+    banner.id = 'readonlyModeBanner';
+    banner.className = 'readonlyModeBanner hide';
+    banner.textContent = 'View-only: this lead belongs to another user. You can review the full lead, but you cannot edit it. Leave a handoff note below.';
+  }
+
+  let panel = document.getElementById('viewOnlyNotePanel');
+  if(!panel){
+    panel = document.createElement('div');
+    panel.id = 'viewOnlyNotePanel';
+    panel.className = 'viewOnlyNotePanel hide';
+    panel.innerHTML = `
+      <div class="serviceTop">
+        <div>
+          <div class="serviceName">Leave a note for the lead owner</div>
+          <div class="mini">Use this for handoffs like: “Customer called while you were out — adjusted pricing.”</div>
+        </div>
+      </div>
+      <textarea id="viewOnlyNoteText" placeholder="Type note here..."></textarea>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn btnPrimary" type="button" id="saveViewOnlyNoteBtn">Save Note</button>
+      </div>
+      <div class="viewOnlyNotesList" id="viewOnlyNotesList"></div>
+    `;
+  }
+
+  const form = document.getElementById('formView');
+  if(form){
+    if(!banner.parentNode) form.prepend(banner);
+    if(!panel.parentNode) banner.insertAdjacentElement('afterend', panel);
+  }
+
+  const btn = document.getElementById('saveViewOnlyNoteBtn');
+  if(btn && !btn.dataset.bound){
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', saveViewOnlyNote);
+  }
+}
+function renderViewOnlyNotes(lead){
+  const list = document.getElementById('viewOnlyNotesList');
+  if(!list) return;
+  const notes = Array.isArray(lead?.deskNotes) ? lead.deskNotes : [];
+  list.innerHTML = notes.length ? notes.slice().reverse().map(n=>`
+    <div class="viewOnlyNoteItem">
+      <div class="viewOnlyNoteMeta">${escapeHtml(n.by || 'Unknown')} · ${escapeHtml(n.at ? new Date(n.at).toLocaleString() : '')}</div>
+      <div>${escapeHtml(n.note || '')}</div>
+    </div>
+  `).join('') : '<div class="mini">No handoff notes yet.</div>';
+}
+function setLeadReadOnlyMode(on){
+  readOnlyLeadMode = !!on;
+  ensureViewOnlyPanel();
+
+  const banner = document.getElementById('readonlyModeBanner');
+  const panel = document.getElementById('viewOnlyNotePanel');
+  if(banner) banner.classList.toggle('hide', !readOnlyLeadMode);
+  if(panel) panel.classList.toggle('hide', !readOnlyLeadMode);
+
+  const form = document.getElementById('formView');
+  if(form){
+    form.querySelectorAll('input, select, textarea, button').forEach(el=>{
+      if(el.closest('#viewOnlyNotePanel')) return;
+      if(el.closest('.topbar')) return;
+      if(el.id === 'leadDeskBtn' || el.id === 'newLeadBtn' || el.id === 'logoutBtn') return;
+      if(readOnlyLeadMode){
+        if(el.dataset.prevDisabled === undefined) el.dataset.prevDisabled = el.disabled ? '1' : '0';
+        if(el.tagName.toLowerCase() === 'button' || el.tagName.toLowerCase() === 'select'){
+          el.disabled = true;
+        }else{
+          el.readOnly = true;
+        }
+      }else{
+        if(el.dataset.prevDisabled !== '1') el.disabled = false;
+        el.readOnly = false;
+        delete el.dataset.prevDisabled;
+      }
+    });
+  }
+
+  const lead = getLead(activeLeadId);
+  renderViewOnlyNotes(lead);
+}
+function saveViewOnlyNote(){
+  const txt = (document.getElementById('viewOnlyNoteText')?.value || '').trim();
+  if(!txt || !activeLeadId) return;
+  const lead = getLead(activeLeadId);
+  if(!lead) return;
+  if(!Array.isArray(lead.deskNotes)) lead.deskNotes = [];
+  lead.deskNotes.push({at:new Date().toISOString(), by:currentUser?.name || 'Unknown', note:txt});
+  document.getElementById('viewOnlyNoteText').value = '';
+  forceSaveLeadObject(lead);
+  renderViewOnlyNotes(lead);
+  if(typeof showSavedToast === 'function') showSavedToast('Note saved');
+}
+
+function renderLeadDesk(){
+  populateDeskOwnerFilter();
+  const data=store();
+  const q=($('deskSearch')?.value||'').toLowerCase();
+  const status=$('deskStatus')?.value||'All';
+  const ownerFilter=$('deskOwnerFilter')?.value||'All';
+
+  const leads=data.leads.filter(l=>{
+    const text=[l.customer?.name,l.customer?.phone,l.customer?.address,l.owner].join(' ').toLowerCase();
+    const ownerOk = ownerFilter==='All' || (l.owner||'Unassigned')===ownerFilter;
+    return (!q||text.includes(q)) && (status==='All'||l.status===status) && ownerOk;
+  });
+
+  $('leadCards').innerHTML = leads.length ? leads.map(l=>{
+    const cls=l.status?.includes('Sold')?'statusSold':l.status==='Declined'?'statusDeclined':'statusPending';
+    const owned=isLeadOwner(l);
+    return `<div class="leadCard" data-open-lead="${escapeHtml(l.id)}">
+      <div class="leadCardTop">
+        <div>
+          <div class="serviceName">${escapeHtml(l.customer?.name||'Untitled Lead')}</div>
+          <div class="mini">${escapeHtml(l.customer?.phone||'No phone')}<br>${escapeHtml(l.customer?.address||'No address')}<br>Owner: ${escapeHtml(visibleOwnerName(l))}</div>
+        </div>
+        <span class="badge ${cls}">${escapeHtml(l.status||'Pending')}</span>
+      </div>
+      ${owned ? '<div class="mini" style="margin-top:8px;font-weight:900;color:#21533a">Click to open</div>' : '<div class="mini" style="margin-top:8px;font-weight:900;color:#6e5200">View-only · click to open and leave note</div>'}
+    </div>`;
+  }).join('') : '<div class="mini">No leads yet.</div>';
+
+  $('leadCards').querySelectorAll('[data-open-lead]').forEach(card=>{
+    card.addEventListener('click',()=>openLeadFromDesk(card.dataset.openLead));
+  });
+}
+function renderAll(){const lead=getLead(activeLeadId)||collectLead();$('activeLeadLabel').textContent=lead.customer?.name||'New Lead';renderOtherServices();renderProperties();renderFollowups();renderLeadDesk();calcMainQuote()}
+function escapeHtml(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
+function openOverlay(name){if(name==='serviceAdmin'&&!isAdmin())return;document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));$('overlay-'+name).classList.add('show');if(name==='services')setupServiceChoices();if(name==='properties')renderProperties();if(name==='followups')renderFollowups();if(name==='serviceAdmin')renderAdminSettings()}
+function setupServiceChoices(){const query=($('serviceSearch')?.value||'').toLowerCase();const items=serviceCatalog.map(s=>getService(s.id)).filter(s=>!query||[s.name,s.frequency,s.kind,s.info].join(' ').toLowerCase().includes(query));$('serviceChoices').innerHTML=items.map(s=>`<button class="serviceChoice ${selectedServiceId===s.id?'on':''}" type="button" onclick="startServiceSetup('${s.id}')"><strong>${escapeHtml(s.name)}</strong><span class="mini">${escapeHtml(s.frequency||'')}</span></button>`).join('')}
+function setServiceTab(tab){if(tab==='admin'&&!isAdmin())return;currentServiceTab=tab;document.querySelectorAll('[data-service-tab]').forEach(b=>b.classList.toggle('on',b.dataset.serviceTab===tab));if(selectedServiceId)renderServiceTab()}
+function startServiceSetup(id,existingUid=null){selectedServiceId=id;editingServiceUid=existingUid;currentServiceTab='pricing';setupServiceChoices();document.querySelectorAll('[data-service-tab]').forEach(b=>b.classList.toggle('on',b.dataset.serviceTab==='pricing'));const cat=getService(id);const lead=collectLead();const existing=existingUid?lead.services.find(s=>s.uid===existingUid):null;$('setupTitle').textContent=cat.name;$('setupSub').textContent=cat.frequency||'';$('setupSuggestedBadge').textContent=money(existing?.suggested||basePrice(cat));renderServiceTab(existing)}
+function getExistingSvc(){const lead=collectLead();return editingServiceUid?lead.services.find(s=>s.uid===editingServiceUid):null}
+function renderServiceTab(existing=getExistingSvc()){const cat=getService(selectedServiceId);const inputs=existing?.inputs||{};if(currentServiceTab==='info'){$('serviceSetupBody').innerHTML=`<div class="infoBox"><div class="serviceName">${escapeHtml(cat.name)}</div><div>${escapeHtml(cat.info||'No additional info yet.')}</div><div class="mini">Frequency: ${escapeHtml(cat.frequency||'')}</div><div class="mini">Customer: ${money(cat.customer)} · Non-Customer: ${money(cat.nonCustomer)}</div></div>`;return}if(currentServiceTab==='admin'){if(!isAdmin()){currentServiceTab='pricing';return renderServiceTab(existing)}$('serviceSetupBody').innerHTML=`<div class="infoBox"><div class="serviceName">Admin Adjust for ${escapeHtml(cat.name)}</div><div class="mini">These settings save locally for now. Later, we can connect them to your real backend settings.</div><div class="row2"><div class="field"><label>Customer Price</label><input id="inlineAdminCustomer" type="number" value="${cat.customer}"></div><div class="field"><label>Non-Customer Price</label><input id="inlineAdminNonCustomer" type="number" value="${cat.nonCustomer}"></div></div><div class="field"><label>Service Info</label><textarea id="inlineAdminInfo">${escapeHtml(cat.info||'')}</textarea></div><button class="btn btnPrimary" type="button" onclick="saveInlineServiceAdmin()">Save Service Settings</button></div>`;return}let html='';if(cat.kind==='fat'){html=`<div class="quoteGrid"><div class="metric"><div class="k">Suggested FAT</div><div class="v" id="liveSuggested">${money(existing?.suggested||0)}</div></div><div class="metric"><div class="k">Measurement</div><div class="v">SQFT</div></div></div><div class="adjustBox"><div class="mini">FAT has its own SQFT measurement. This is separate from termite LF.</div><div class="row2"><div class="field"><label>FAT SQFT</label><input id="fatSqft" type="number" value="${escapeHtml(inputs.fatSqft||'')}" placeholder="Measured FAT area"></div><div class="field"><label>Suggested Price</label><input id="fatSuggested" class="readonly" readonly></div></div><details><summary style="font-weight:950;cursor:pointer">FAT Pricing Table</summary><table class="serviceTable" style="margin-top:10px"><thead><tr><th>SQFT</th><th>PRICE</th></tr></thead><tbody>${fatTiers.map(t=>`<tr><td>${t.label}</td><td>${money(t.price)}</td></tr>`).join('')}<tr><td>Per Acre (43,560 sqft)</td><td>${money(650)}</td></tr></tbody></table></details></div>`}else if(cat.kind==='rooms'){html=`<div class="quoteGrid"><div class="metric"><div class="k">Suggested</div><div class="v" id="liveSuggested">${money(existing?.suggested||basePrice(cat))}</div></div><div class="metric"><div class="k">Base</div><div class="v">${money(basePrice(cat))}</div></div></div><div class="field"><label>Rooms</label><input id="setupRooms" type="number" min="1" value="${escapeHtml(inputs.rooms||1)}"></div>`}else if(cat.kind==='followup'){html=`<div class="quoteGrid"><div class="metric"><div class="k">Suggested</div><div class="v" id="liveSuggested">${money(existing?.suggested||basePrice(cat))}</div></div><div class="metric"><div class="k">Initial</div><div class="v">${money(basePrice(cat))}</div></div></div><div class="field"><label>Follow-Up Count To Quote</label><input id="setupFollowups" type="number" min="0" value="${escapeHtml(inputs.followups||0)}"></div>`}else{html=`<div class="quoteGrid"><div class="metric"><div class="k">Suggested</div><div class="v" id="liveSuggested">${money(basePrice(cat))}</div></div><div class="metric"><div class="k">Frequency</div><div class="v" style="font-size:16px">${escapeHtml(cat.frequency||'One-time')}</div></div></div><div class="mini">${escapeHtml(cat.info||'Flat suggested price. You can override it later in Adjust.')}</div>`}html+=`<div class="adjustBox"><div class="serviceTop"><div><div class="serviceName">Override</div><div class="mini">Leave blank to use the suggestion. Erase it anytime to return to the default.</div></div></div><div class="field"><label>Override Price</label><input id="setupOverride" type="number" step="0.01" value="${escapeHtml(existing?.override||'')}" placeholder="Use suggested"></div></div>`;$('serviceSetupBody').innerHTML=html;bindLiveSetupEvents(cat);recalcSetup(cat)}
+function saveInlineServiceAdmin(){const settings=adminSettings();settings[selectedServiceId]={...(settings[selectedServiceId]||{}),customer:Number($('inlineAdminCustomer').value)||0,nonCustomer:Number($('inlineAdminNonCustomer').value)||0,info:$('inlineAdminInfo').value||''};setAdminSettings(settings);setupServiceChoices();startServiceSetup(selectedServiceId);alert('Service settings saved locally.')}
+function bindLiveSetupEvents(cat){['fatSqft','setupRooms','setupFollowups','setupOverride'].forEach(id=>{const el=$(id);if(el)['input','change'].forEach(evt=>el.addEventListener(evt,()=>recalcSetup(cat)))})}
+function getSetupInputs(cat){if(cat.kind==='fat')return{fatSqft:$('fatSqft')?.value||''};if(cat.kind==='rooms')return{rooms:$('setupRooms')?.value||1};if(cat.kind==='followup')return{followups:$('setupFollowups')?.value||0};return{}}
+function recalcSetup(cat){const inputs=getSetupInputs(cat);const suggested=calculateOtherSuggestion(cat,inputs);if(cat.kind==='fat'&&$('fatSuggested'))$('fatSuggested').value=money(suggested);if($('liveSuggested'))$('liveSuggested').textContent=money(suggested);$('setupSuggestedBadge').textContent=money(suggested);return{suggested,inputs}}
+function addCurrentService(){if(!selectedServiceId)return alert('Choose a service first.');const cat=getService(selectedServiceId);const lead=collectLead();const result=recalcSetup(cat);const override=$('setupOverride')?.value||'';const serviceData={uid:editingServiceUid||('svc_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)),id:cat.id,kind:cat.kind,name:cat.name,frequency:cat.frequency,inputs:result.inputs,suggested:result.suggested,override,customerTypeAtQuote:customerType};if(editingServiceUid){const idx=lead.services.findIndex(s=>s.uid===editingServiceUid);if(idx>=0)lead.services[idx]=serviceData}else lead.services.push(serviceData);saveLeadObject(lead);editingServiceUid=null;startServiceSetup(selectedServiceId)}
+function editService(uid){const lead=collectLead();const svc=lead.services.find(s=>s.uid===uid);if(svc){openOverlay('services');startServiceSetup(svc.id,uid)}}
+function removeService(uid){const lead=collectLead();lead.services=lead.services.filter(s=>s.uid!==uid);saveLeadObject(lead)}
+
+function openDeskNoteOverlay(id){
+  const lead=getLead(id);
+  if(!lead) return;
+  deskNoteLeadId=id;
+  $('deskNoteTitle').textContent=lead.customer?.name||'Untitled Lead';
+  $('deskNoteSub').textContent=`Owner: ${visibleOwnerName(lead)} · Status: ${lead.status||'Pending'}`;
+  $('deskNoteLeadSummary').innerHTML=[
+    ['Owner',visibleOwnerName(lead)],
+    ['Status',lead.status||'Pending'],
+    ['Phone',lead.customer?.phone||'—'],
+    ['Address',lead.customer?.address||'—'],
+    ['Lead Source',lead.customer?.leadSource||'—'],
+    ['Updated',lead.updatedAt?new Date(lead.updatedAt).toLocaleString():'—']
+  ].map(([k,v])=>`<div class="infoCell"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`).join('');
+  renderDeskNotesList(lead);
+  $('deskNoteText').value='';
+  openOverlay('deskNote');
+}
+function renderDeskNotesList(lead){
+  const notes=Array.isArray(lead.deskNotes)?lead.deskNotes:[];
+  $('deskNotesList').innerHTML=notes.length?notes.slice().reverse().map(n=>`
+    <div class="deskNoteItem">
+      <div class="deskNoteMeta">${escapeHtml(n.by||'Unknown')} · ${escapeHtml(n.at?new Date(n.at).toLocaleString():'')}</div>
+      <div>${escapeHtml(n.note||'')}</div>
+    </div>
+  `).join(''):'<div class="mini">No desk notes yet.</div>';
+}
+function saveDeskNote(){
+  const note=($('deskNoteText')?.value||'').trim();
+  if(!note || !deskNoteLeadId) return;
+  const lead=getLead(deskNoteLeadId);
+  if(!lead) return;
+  if(!Array.isArray(lead.deskNotes)) lead.deskNotes=[];
+  lead.deskNotes.push({at:new Date().toISOString(),by:currentUser?.name||'Unknown',note});
+  saveLeadObject(lead);
+  openDeskNoteOverlay(deskNoteLeadId);
+}
+
+
+function setLeadReadOnlyMode(on){
+  readOnlyLeadMode = !!on;
+  let banner = document.getElementById('readonlyModeBanner');
+  if(!banner){
+    banner = document.createElement('div');
+    banner.id = 'readonlyModeBanner';
+    banner.className = 'readonlyModeBanner hide';
+    banner.textContent = 'View-only: this lead belongs to another user. You can review it, but changes are not saved here. Use desk notes for handoff messages.';
+    const form = document.getElementById('formView');
+    if(form) form.prepend(banner);
+  }
+  banner.classList.toggle('hide', !readOnlyLeadMode);
+
+  const form = document.getElementById('formView');
+  if(!form) return;
+  form.querySelectorAll('input, select, textarea, button').forEach(el=>{
+    if(el.id === 'returnFormBtn' || el.id === 'leadDeskBtn') return;
+    if(el.closest('.topbar')) return;
+    if(readOnlyLeadMode){
+      el.dataset.wasDisabled = el.disabled ? '1' : '0';
+      if(!['button'].includes(el.tagName.toLowerCase())) el.readOnly = true;
+      if(el.tagName.toLowerCase()==='select' || el.tagName.toLowerCase()==='button') el.disabled = true;
+    }else{
+      if(el.dataset.wasDisabled !== '1') el.disabled = false;
+      el.readOnly = false;
+    }
+  });
+}
+
+function openLeadFromDesk(id){
+  const lead=getLead(id);
+  if(!lead) return;
+  loadLead(lead);
+  setLeadReadOnlyMode(!isLeadOwner(lead));
+  $('deskView').classList.remove('show');
+  $('formView').classList.remove('hide');
+  setViewMode('lead');
+}
+function renderAdminSettings(){const settings=adminSettings();$('adminSettingsBody').innerHTML=serviceCatalog.map(s=>{const x={...s,...(settings[s.id]||{})};return `<div class="adjustBox"><div class="serviceName">${escapeHtml(s.name)}</div><div class="row2"><div class="field"><label>Customer Price</label><input data-admin-customer="${s.id}" type="number" value="${escapeHtml(x.customer)}"></div><div class="field"><label>Non-Customer Price</label><input data-admin-noncustomer="${s.id}" type="number" value="${escapeHtml(x.nonCustomer)}"></div></div><div class="field"><label>Info</label><textarea data-admin-info="${s.id}">${escapeHtml(x.info||'')}</textarea></div></div>`}).join('')}
+function saveAdminSettings(){const settings={};serviceCatalog.forEach(s=>{settings[s.id]={customer:Number(document.querySelector(`[data-admin-customer="${s.id}"]`)?.value)||s.customer,nonCustomer:Number(document.querySelector(`[data-admin-noncustomer="${s.id}"]`)?.value)||s.nonCustomer,info:document.querySelector(`[data-admin-info="${s.id}"]`)?.value||s.info||''}});setAdminSettings(settings);setupServiceChoices();alert('Admin settings saved locally.')}
+
+function renderUserSettings(users){
+  const list = $('usersSettingsList');
+  if(!list) return;
+  const rows = users && users.length ? users : [{name:'', pin:'', role:'csr', active:'yes'}];
+  list.innerHTML = rows.map((u,i)=>`
+    <div class="userSettingsRow" data-user-row="${i}">
+      <div class="field"><label>Name</label><input data-user-name="${i}" value="${escapeHtml(u.name || '')}"></div>
+      <div class="field"><label>PIN</label><input data-user-pin="${i}" value="${escapeHtml(u.pin || '')}" placeholder="0000"></div>
+      <div class="field"><label>Role</label><select data-user-role="${i}"><option value="csr" ${u.role !== 'manager' ? 'selected' : ''}>CSR</option><option value="manager" ${u.role === 'manager' ? 'selected' : ''}>Manager</option></select></div>
+      <div class="field"><label>Active</label><select data-user-active="${i}"><option value="yes" ${u.active !== 'no' ? 'selected' : ''}>Yes</option><option value="no" ${u.active === 'no' ? 'selected' : ''}>No</option></select></div>
+      <button class="btn btnDanger" type="button" data-remove-user="${i}">Remove</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-remove-user]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const idx = Number(btn.dataset.removeUser);
+      const current = collectUserSettings();
+      current.splice(idx,1);
+      renderUserSettings(current);
+    });
+  });
+}
+function collectUserSettings(){
+  const rows = [];
+  document.querySelectorAll('[data-user-row]').forEach(row=>{
+    const idx = row.dataset.userRow;
+    const name = row.querySelector(`[data-user-name="${idx}"]`)?.value.trim() || '';
+    const pin = row.querySelector(`[data-user-pin="${idx}"]`)?.value.trim() || '';
+    const role = row.querySelector(`[data-user-role="${idx}"]`)?.value || 'csr';
+    const active = row.querySelector(`[data-user-active="${idx}"]`)?.value || 'yes';
+    if(name) rows.push({name,pin,role,active});
+  });
+  return rows.filter((u,i,a)=>a.findIndex(x=>x.name.toLowerCase()===u.name.toLowerCase())===i);
+}
+async function openUsersSettings(){
+  if(!isAdmin()) return;
+  openOverlay('users');
+  try{
+    const result = await apiCall({action:'getUsersForManager', name:currentUser.name, pin:currentLoginPin});
+    renderUserSettings(result.users || []);
+  }catch(err){
+    console.warn('Could not load cloud users; using visible users.', err);
+    renderUserSettings(backendUsers.map(u=>({...u,pin:''})));
+  }
+}
+async function saveUsersSettings(){
+  const users = collectUserSettings();
+  if(!users.length) return alert('Add at least one user.');
+  if(users.some(u=>!u.pin)) return alert('Every user needs a PIN.');
+  if(!users.some(u=>u.role==='manager' && u.active !== 'no')) return alert('Keep at least one active manager.');
+  try{
+    const result = await apiCall({action:'updateUsers', name:currentUser.name, pin:currentLoginPin, users});
+    backendUsers = result.users || users.map(u=>({name:u.name, role:u.role, active:u.active}));
+    $('loginName').innerHTML = backendUsers.filter(u=>u.active !== 'no').map(u=>`<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+    alert('Users saved.');
+    document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+  }catch(err){
+    setLocalUsers(users); backendUsers = users.map(u=>({name:u.name, role:u.role, active:u.active})); mergeLocalUsersIntoLogin(); alert('Netlify cloud is not available here, so users were saved locally in this browser. Deploy to Netlify for everyone to share users.');
+  }
+}
+
+
+function showSavedToast(message='Saved'){
+  const toast = $('saveToast');
+  if(!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(window.__saveToastTimer);
+  window.__saveToastTimer = setTimeout(()=>toast.classList.remove('show'),1600);
+}
+function logout(){
+  currentUser = null;
+  currentLoginPin = '';
+  activeLeadId = null;
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+  $('deskView')?.classList.remove('show');
+  $('formView')?.classList.remove('hide');
+  $('loginPin').value = '';
+  $('loginError').textContent = '';
+  document.body.classList.remove('logged-in');
+  document.body.classList.add('logged-out');
+  applyRoleVisibility();
+  setViewMode('lead');
+}
+
+
+function localUsers(){
+  try{return JSON.parse(localStorage.getItem('kindLeadConsole.localUsers')||'[]')}catch{return[]}
+}
+function setLocalUsers(users){
+  localStorage.setItem('kindLeadConsole.localUsers', JSON.stringify(users||[]));
+}
+function mergeLocalUsersIntoLogin(){
+  const local = localUsers();
+  if(local.length){
+    backendUsers = local.map(u=>({name:u.name, role:u.role || 'csr', active:u.active || 'yes'}));
+    const login = $('loginName');
+    if(login){
+      login.innerHTML = backendUsers
+        .filter(u=>String(u.active||'yes').toLowerCase()!=='no')
+        .map(u=>`<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+    }
+  }
+}
+
+function initLogin(){
+  $('loginName').innerHTML=backendUsers.map(u=>`<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+  loadCloudData();
+}
+async function attemptLogin(){
+  const name=$('loginName').value;
+  const pin=$('loginPin').value;currentLoginPin=pin;
+  try{
+    const result = await apiCall({action:'login', name, pin});
+    if(result.ok && result.user){
+      currentUser=result.user;currentLoginPin=pin;
+      $('loginScreen').classList.remove('show');
+      applyRoleVisibility();
+      await loadCloudData();
+      return;
+    }
+  }catch(err){
+    console.warn('Cloud login unavailable; trying local fallback.', err);
+  }
+  const user=backendUsers.find(u=>u.name===name&&String(u.pin)===String(pin)&&String(u.active||'yes').toLowerCase()!=='no')
+    || localUsers().find(u=>u.name===name&&String(u.pin)===String(pin)&&String(u.active||'yes').toLowerCase()!=='no') || DEFAULT_USERS.find(u=>u.name===name&&u.pin===pin);
+  if(!user){$('loginError').textContent='Wrong PIN';return}
+  currentUser=user;currentLoginPin=pin;
+  $('loginScreen').classList.remove('show');
+  applyRoleVisibility();
+}
+function init(){initLogin();applyRoleVisibility();setViewMode('lead');$('loginBtn').addEventListener('click',attemptLogin);$('loginPin').addEventListener('keydown',e=>{if(e.key==='Enter')attemptLogin()});if($('logoutBtn'))$('logoutBtn').addEventListener('click',logout);if($('adminUsersBtn'))$('adminUsersBtn').addEventListener('click',openUsersSettings);document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'))));document.querySelectorAll('[data-overlay]').forEach(b=>b.addEventListener('click',()=>openOverlay(b.dataset.overlay)));document.querySelectorAll('[data-service-tab]').forEach(b=>b.addEventListener('click',()=>setServiceTab(b.dataset.serviceTab)));document.querySelectorAll('[data-customer-type]').forEach(b=>b.addEventListener('click',()=>{customerType=b.dataset.customerType;document.querySelectorAll('[data-customer-type]').forEach(x=>x.classList.toggle('on',x===b));setupServiceChoices();calcMainQuote();scheduleAutosave()}));['btnQT','btnSM','btnYIF','btnBundle'].forEach(id=>$(id).addEventListener('click',()=>{$(id).classList.toggle('on');calcMainQuote();scheduleAutosave()}));['sqft','termiteLf','qtQuote','qtInit','smQuote','smInstall'].forEach(id=>{$(id).addEventListener('input',()=>{calcMainQuote();scheduleAutosave()});$(id).addEventListener('change',()=>{calcMainQuote();scheduleAutosave()})});['chkINT','chkPS','chkWD','chkGR','chkLB','chkRS','chkAutopay'].forEach(id=>$(id).addEventListener('change',()=>{updateChecklistChips();scheduleAutosave()}));$('serviceSearch').addEventListener('input',setupServiceChoices);$('addServiceBtn').addEventListener('click',addCurrentService);$('resetSetupBtn').addEventListener('click',()=>{if(selectedServiceId)startServiceSetup(selectedServiceId)});$('saveAdminSettingsBtn').addEventListener('click',saveAdminSettings);if($('addUserRowBtn'))$('addUserRowBtn').addEventListener('click',()=>{const users=collectUserSettings();users.push({name:'',pin:'',role:'csr',active:'yes'});renderUserSettings(users)});if($('saveUsersBtn'))$('saveUsersBtn').addEventListener('click',saveUsersSettings);$('saveLeadBtn').addEventListener('click',()=>{saveLeadObject(collectLead());showSavedToast('Saved')});if($('saveDeskNoteBtn'))$('saveDeskNoteBtn').addEventListener('click',saveDeskNote);$('newLeadBtn').addEventListener('click',()=>{const l=blankLead();readOnlyLeadMode=false;saveLeadObject(l);loadLead(l);setLeadReadOnlyMode(false);$('deskView').classList.remove('show');$('formView').classList.remove('hide');setViewMode('lead')});$('leadDeskBtn').addEventListener('click',()=>{renderLeadDesk();$('formView').classList.add('hide');$('deskView').classList.add('show');setViewMode('desk')});$('returnFormBtn').addEventListener('click',()=>{$('deskView').classList.remove('show');$('formView').classList.remove('hide');setViewMode('lead')});$('logFollowupBtn').addEventListener('click',()=>{const lead=collectLead();const idx=lead.followups.findIndex(f=>!f.at);if(idx>=0){lead.followups[idx].at=new Date().toISOString();saveLeadObject(lead);renderFollowups()}});['deskSearch','deskStatus','deskOwnerFilter'].forEach(id=>{if($(id))$(id).addEventListener('input',renderLeadDesk);if($(id))$(id).addEventListener('change',renderLeadDesk)});document.querySelectorAll('input,select,textarea').forEach(el=>{if(!['loginPin','loginName','deskSearch','deskStatus','serviceSearch','sqft','termiteLf','qtQuote','qtInit','smQuote','smInstall'].includes(el.id)){el.addEventListener('input',scheduleAutosave);el.addEventListener('change',scheduleAutosave)}});setupServiceChoices();startServiceSetup('fat');const data=store(),last=localStorage.getItem(LAST_KEY);let lead=(last&&getLead(last))||data.leads[0];if(!lead){lead=blankLead();saveLeadObject(lead)}loadLead(lead)}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+
+
+
+
+
+
+
+
+</div>
+
+<footer class="appFooter">
+  <div class="footerInner">
+    <div>
+      <div class="footerBrand">Kind Pest Lead Console</div>
+      <div class="footerSub">Internal sales, lead tracking, pricing, and CSR workflow</div>
+    </div>
+    <div class="footerRight">
+      <div>Created by Axis Integrations</div>
+      <div class="footerMeta">© 2026 Kind Pest Control</div>
+    </div>
+  </div>
+</footer>
+
+
+
+<script id="login-bulletproof-patch">
+(function(){
+  function qs(id){ return document.getElementById(id); }
+
+  function safeEscape(v){
+    return String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+  }
+
+  function getDefaultUsers(){
+    return [{ name:'Admin', pin:'0000', role:'manager', active:'yes' }];
+  }
+
+  function getLocalUsers(){
+    try { return JSON.parse(localStorage.getItem('kindLeadConsole.localUsers') || '[]'); }
+    catch { return []; }
+  }
+
+  function allLoginUsers(){
+    const defaults = getDefaultUsers();
+    const local = getLocalUsers();
+    const existing = Array.isArray(window.backendUsers) ? window.backendUsers : [];
+    const merged = [...existing, ...local, ...defaults];
+    const seen = new Set();
+    return merged.filter(u=>{
+      const name = String(u.name || '').trim();
+      if(!name || seen.has(name.toLowerCase())) return false;
+      seen.add(name.toLowerCase());
+      return String(u.active || 'yes').toLowerCase() !== 'no';
+    });
+  }
+
+  function fillLoginUsers(){
+    const sel = qs('loginName');
+    if(!sel) return;
+    const current = sel.value;
+    const users = allLoginUsers();
+    sel.innerHTML = users.map(u=>`<option value="${safeEscape(u.name)}">${safeEscape(u.name)}</option>`).join('');
+    if([...sel.options].some(o=>o.value === current)) sel.value = current;
+  }
+
+  async function tryCloudLogin(name, pin){
+    if(typeof window.apiCall !== 'function') return null;
+    try{
+      const result = await window.apiCall({action:'login', name, pin});
+      if(result && result.ok && result.user) return result.user;
+    }catch(e){
+      console.warn('Cloud login unavailable, using fallback.', e);
+    }
+    return null;
+  }
+
+  window.doLoginNow = async function(){
+    const name = qs('loginName')?.value || 'Admin';
+    const pin = qs('loginPin')?.value || '';
+    const error = qs('loginError');
+    if(error) error.textContent = '';
+
+    let user = await tryCloudLogin(name, pin);
+
+    if(!user){
+      user = allLoginUsers().find(u =>
+        String(u.name || '').trim() === String(name).trim() &&
+        String(u.pin || '').trim() === String(pin).trim()
+      );
+    }
+
+    if(!user){
+      if(error) error.textContent = 'Wrong PIN';
+      return;
+    }
+
+    window.currentUser = user;
+    window.currentLoginPin = pin;
+
+    document.body.classList.add('logged-in');
+    document.body.classList.remove('logged-out');
+
+    if(typeof window.applyRoleVisibility === 'function') window.applyRoleVisibility();
+    if(typeof window.setViewMode === 'function') window.setViewMode('lead');
+
+    // Try loading cloud data after successful login, but never block opening the app.
+    if(typeof window.loadCloudData === 'function'){
+      try{ await window.loadCloudData(); }catch(e){ console.warn(e); }
+    }
+  };
+
+  function bindLogin(){const notice=document.getElementById('localModeNotice');if(notice&&location.protocol==='file:')notice.style.display='block';
+    fillLoginUsers();
+
+    const btn = qs('loginBtn');
+    const pin = qs('loginPin');
+
+    if(btn){
+      btn.onclick = function(e){
+        e.preventDefault();
+        window.doLoginNow();
+      };
+    }
+
+    if(pin){
+      pin.onkeydown = function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          window.doLoginNow();
+        }
+      };
+    }
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', bindLogin);
+  }else{
+    bindLogin();
+  }
+})();
+</script>
+
+</body>
+</html>
